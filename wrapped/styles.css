@@ -21,7 +21,7 @@ header img { height: 40px; width: auto; display: block; }
 
 /* Zin Display: all caps, 97% wide, 86-92% leading, -18 to 0 tracking */
 h1, h2, h3, .num, .zin { font-family: "Zin Display", serif; font-weight: 500; text-transform: uppercase; transform: scaleX(.97); transform-origin: var(--from, 0) 50%; text-wrap: balance; }
-h1 { font-size: min(20vw, 33svh); line-height: .86; letter-spacing: -.018em; --from: 50%; }
+h1 { font-size: min(15.5vw, 11svh); line-height: .88; letter-spacing: -.018em; --from: 50%; }
 h2 { font-size: clamp(30px, min(8.6vw, 5svh), 46px); line-height: .9; letter-spacing: -.01em; }
 .num { font-size: min(32vw, 17svh); line-height: .86; letter-spacing: -.018em; color: var(--a); white-space: nowrap; margin-bottom: .09em; }
 .nb { white-space: nowrap; }
@@ -43,7 +43,7 @@ h2 { font-size: clamp(30px, min(8.6vw, 5svh), 46px); line-height: .9; letter-spa
 
 @media (min-aspect-ratio: 1/1) {
   .scene:not(.hero) .copy { inset: 0 auto 0 var(--gut); width: 41vw; align-items: center; }
-  h1 { font-size: min(16.2vw, 33svh); white-space: nowrap; }
+  h1 { font-size: min(11vw, 16svh); white-space: nowrap; }
   h2 { font-size: clamp(34px, min(4vw, 7.4svh), 76px); }
   .num { font-size: min(17.5vw, 35svh); } .num.long { font-size: min(11vw, 26svh); }
   .lines { margin-top: 3svh; } .lines li { padding: 1.5svh 0; } .lede { font-size: clamp(16px, 1.45vw, 22px); }
@@ -84,9 +84,7 @@ h2 { font-size: clamp(30px, min(8.6vw, 5svh), 46px); line-height: .9; letter-spa
 
 .close { position: relative; text-align: center; padding: 0 var(--gut) 50px; } .bell { height: 100svh; padding-top: 13svh; }
 .close h2 { --from: 50%; font-size: min(12.4vw, 13svh, 140px); line-height: .86; letter-spacing: -.018em; } .close .lede { margin-inline: auto; text-wrap: balance; }
-.thanks { max-width: 1200px; margin: 0 auto; padding-top: 8svh; }
-.thanks li + li { margin-top: 8svh; } .thanks .zin { --from: 50%; font-size: clamp(50px, 7.4vw, 108px); line-height: 1.08; letter-spacing: -.018em; }
-.what { margin-top: .7em; font-weight: 700; font-size: clamp(17px, 1.7vw, 24px); text-wrap: balance; }
-.thanks button { margin-top: 9svh; min-height: 54px; padding: 0 30px; border-radius: 27px; background: var(--teal); color: var(--deep); font-weight: 700; }
+.who { display: block; line-height: 1.04; }
+.thanks button { margin-top: 5svh; min-height: 54px; padding: 0 30px; border-radius: 27px; background: var(--teal); color: var(--deep); font-weight: 700; }
 .small { margin: 9svh auto 0; max-width: 46em; font-size: 14px; text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -23,12 +23,33 @@ window.IC_CONTENT = {
     { match: 'Lightyear', file: 'assets/events/lightyear.jpg' },
     { match: 'Valuation', file: 'assets/events/broussard.jpg' },
   ],
-  // The thank you at the end: who, and what for.
-  team: [
-    [['Sten-Eerik', 'Patrik'], 'for managing the portfolio'],
-    [['Bruno', 'Jaan', 'Ly', 'Berta', 'Bohdan'], 'for creating the amazing events'],
-    [['Kaisa', 'Anna'], 'for the marketing and getting the word out there'],
-  ],
+  // Club posts on Instagram, read from the insights screenshots in "Sügis 2026/instagram". Reels are marked.
+  instagram: {
+    date: '2026-12-20',
+    posts: [
+      { date: '2026-09-05', views: 2467, likes: 35, shares: 5 },
+      { date: '2026-09-08', views: 2515, likes: 37, shares: 7 },
+      { date: '2026-09-13', views: 2819, likes: 36, shares: 9 },
+      { date: '2026-09-20', views: 3194, likes: 38, shares: 5, reel: 1 },
+      { date: '2026-09-22', views: 2908, likes: 24, shares: 1, reel: 1 },
+      { date: '2026-09-30', views: 2522, likes: 33, shares: 7, reel: 1 },
+      { date: '2026-10-23', views: 1570, likes: 19, shares: 2 },
+      { date: '2026-10-27', views: 3805, likes: 86, shares: 10, reel: 1 },
+      { date: '2026-10-30', views: 2405, likes: 30, shares: 10 },
+      { date: '2026-11-02', views: 1431, likes: 11, shares: 3 },
+      { date: '2026-11-02', views: 4519, likes: 50, shares: 4, reel: 1, name: 'Eesti Pank reel' },
+      { date: '2026-11-09', views: 1340, likes: 23, shares: 0, reel: 1 },
+      { date: '2026-11-16', views: 2511, likes: 44, shares: 7 },
+      { date: '2026-12-07', views: 2592, likes: 28, shares: 8 },
+      { date: '2026-12-15', views: 2516, likes: 38, shares: 6, reel: 1 },
+    ],
+  },
+  // The thank you at the end: one page per team.
+  teams: {
+    portfolio: { label: 'Asset management', who: ['Sten-Eerik', 'Patrik'], text: 'Thank you for managing the portfolio. You put the fun in fund and the bull in bulldog. We would never short you.' },
+    events: { label: 'Event-driven strategy', who: ['Bruno', 'Jaan', 'Ly', 'Berta', 'Bohdan'], text: 'Thank you for creating the amazing events. You raised the interest rate in every room, and we would buy anything you issue tickets for.' },
+    marketing: { label: 'Mark-to-marketing', who: ['Kaisa', 'Anna'], text: 'Thank you for getting the word out there. You gave us more exposure than any index fund, and every post paid dividends.' },
+  },
   dictionary: [
     ['Bull market', 'the Red Bull fridge'], ['Hedging', 'replying “maybe” to an invite'], ['Volatility', 'the group chat on event day'],
     ['Futures', 'exam results'], ['Penny stock', 'a student bank account'],

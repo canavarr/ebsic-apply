@@ -54,15 +54,17 @@ window.Art = function (canvas, N, still) {
     const tassel = group(at(drop, 0, -.47), at(bead, 0, -.98), at(hair, 0, -1.12)), top = group(board, at(knob, 0, .13), at(cord, 0, .1, .87, 0, PI / 2), at(tassel, 0, .1, 1.78));
     const g = group(at(skull, 0, -.5), at(band, 0, -.95), top); g.userData = { top, tassel }; return g;
   }
+  // Sit Ebsic (at scale k) inside the pile: the flat lower edge stays hidden behind the two front rows of stacks, however the scene is turned.
+  const seat = (e, k, { rx, ry }) => { const Y = -1.2 + 2.41 * k, Z = -.2, z = Z * Math.cos(rx) - Y * Math.sin(rx); e.scale.setScalar(Math.max(.001, k)); e.position.set(-Math.sin(ry) * z, Y * Math.cos(rx) + Z * Math.sin(rx), Math.cos(ry) * z); };
   const ebsic = pose => window.Ebsic.build({ T, GRAIN }, pose);
   const make = {
     ebsic({ pose }) { const e = ebsic(pose), g = group(e); g.move = (p, t, x) => e.act(t, p, x.mix); return g; },
     // The cap lifts off the pile and Ebsic pops out from under it.
     opening() {
       const c = cap(), e = ebsic('cheer'), g = group(c, e);
-      g.move = (p, t) => { c.position.y = .75 + smooth(ramp(p, .1, .55)) * 4.3; c.rotation.y = ramp(p, .1, 1) * PI * 1.5; c.userData.tassel.rotation.x = Math.sin(t * 1.6) * .1 + ramp(p, .2, .6) * .4; const r = back(ramp(p, .4, .7)); e.visible = r > .01; e.scale.setScalar(Math.max(.001, .66 * r)); e.position.y = -.7 + r * 1.7; e.act(t, p); }; return g;
+      g.move = (p, t, x) => { c.position.y = .75 + smooth(ramp(p, .1, .55)) * 4.3; c.rotation.y = ramp(p, .1, 1) * PI * 1.5; c.userData.tassel.rotation.x = Math.sin(t * 1.6) * .1 + ramp(p, .2, .6) * .4; const r = back(ramp(p, .4, .7)); e.visible = r > .01; seat(e, .72 * r, x); e.act(t, p); }; return g;
     },
-    finale() { const e = ebsic('toast'), g = group(e); g.move = (p, t) => { e.scale.setScalar(.66); e.position.y = 1.15; e.act(t, p); }; return g; },
+    finale() { const e = ebsic('toast'), g = group(e); g.move = (p, t, x) => { seat(e, .72, x); e.act(t, p); }; return g; },
     quiz() { const e = ebsic('think'), q = make.question(), g = group(e, q); g.move = (p, t, x) => { e.act(t, p, x.mix); q.move(p, t, x); q.scale.setScalar(.36); q.position.set(2.25, 1.75 + Math.sin(t * 1.3) * .1, 0); }; return g; },
     caps({ n }) {
       const tones = [['royal', 'teal'], ['royal', 'lavender'], ['royal', 'magenta'], ['blend', 'green'], ['royal', 'gold']], list = [];
@@ -132,6 +134,31 @@ window.Art = function (canvas, N, still) {
       const c = ['royal', 'blend', 'gold'], hook = at(mesh(new T.TorusGeometry(1.05, .36, 32, 70, PI * 1.45), c, [1, .8, 0], .7), 0, .95, 0, 0, 0, -PI * .5), cap1 = at(ball(.36, c, [1, 1, 0], .7), 1.05 * Math.cos(PI * .95), .95 + 1.05 * Math.sin(PI * .95), 0), stem = at(cyl(.36, .36, .7, ['blend', 'gold'], [1, 0, 0], .7), 0, -.42, 0), j = at(ball(.36, ['blend', 'gold'], [1, 0, 0], .7), 0, -.1, 0), e = at(ball(.36, ['blend', 'gold'], [1, 0, 0], .7), 0, -.77, 0), dot = at(ball(.45, ['royal', 'gold'], [1, 1, 0], .7), 0, -1.85, 0), g = group(hook, cap1, stem, j, e, dot);
       g.move = (p, t, x) => { g.rotation.y = .35 + Math.sin(t * .8) * .35 + x.mix * PI * 2; dot.position.y = -1.85 + Math.abs(Math.sin(t * 2.2)) * (still ? 0 : .12); }; return g;
     },
+    phone() {   // hearts float up from the post on the screen
+      const heart = (s, cols) => { const h = new T.Shape(); h.moveTo(0, -.9); h.bezierCurveTo(-.5, -.5, -1, -.1, -1, .35); h.bezierCurveTo(-1, .95, -.25, 1.05, 0, .5); h.bezierCurveTo(.25, 1.05, 1, .95, 1, .35); h.bezierCurveTo(1, -.1, .5, -.5, 0, -.9); const g = new T.ExtrudeGeometry(h, { depth: .34, bevelEnabled: true, bevelSize: .09, bevelThickness: .09, bevelSegments: 5, curveSegments: 20 }); g.translate(0, 0, -.17); g.scale(s, s, s); return mesh(g, cols, [1, .6, 0], .5, 'plum'); };
+      const body = slab(2.5, 4.7, .34, .4, ['ink', 'royal', 'blend'], [1, .5, 0], .6), screen = at(slab(2.22, 4.42, .04, .3, ['light', 'sky', 'lavender'], [.3, -1, 0], .1), 0, 0, .18), pill = at(slab(.62, .13, .04, .06, ['ink', 'royal'], [1, 0, 0], .1), 0, 2, .22), face = at(slab(.34, .34, .05, .16, ['plum', 'magenta'], [1, 1, 0], .2), -.8, 1.6, .22), name = at(slab(.95, .13, .04, .06, ['royal', 'blend'], [1, 0, 0], .1), -.05, 1.6, .22);
+      const photo = at(slab(1.96, 2.1, .05, .16, ['ink', 'royal', 'blend'], [.4, 1, 0], .1), 0, .25, .22), lines = [[1.5, -1.45], [1.05, -1.7]].map(([w, y]) => at(slab(w, .12, .04, .055, ['royal', 'blend'], [1, 0, 0], .1), (w - 1.96) / 2, y, .22)), like = at(heart(.17, ['plum', 'magenta']), -.8, -1.1, .26);
+      const bars = [.5, .8, 1.15, 1.5].map((h, i) => { const b = box(.28, h, .14, [['lavender', 'magenta'], ['sky', 'light'], ['teal', 'green'], ['amber', 'gold']][i], [0, 1, 0], .3); b.geometry.translate(0, h / 2, 0); return at(b, (i - 1.5) * .43, -.62, .3); });
+      const hearts = [0, 1, 2, 3].map(i => heart(.4 + (i % 2) * .12, [['plum', 'magenta', 'light'], ['plum', 'lavender', 'magenta']][i % 2])), g = group(body, screen, pill, face, name, photo, like, ...lines, ...bars, ...hearts), o = group(g);
+      o.move = (p, t) => { g.rotation.z = .07 + Math.sin(t * 1.1) * .03; g.position.y = .1 + Math.sin(t * 1.4) * .08; like.scale.setScalar(1 + Math.max(0, Math.sin(t * 4)) ** 4 * .3); bars.forEach((b, i) => { b.scale.y = Math.max(.001, back(ramp(p, -.3 + i * .1, i * .1))) * (1 + Math.sin(t * 2 + i * 1.2) * .06); });
+        hearts.forEach((h, i) => { const u = (i / 4 + .12 + t * .14) % 1; h.position.set(1.35 + Math.sin(u * 7 + i * 2) * .28 + u * .35, -1.1 + u * 3.5, .75); h.rotation.set(0, Math.sin(t * 1.2 + i) * .5, Math.sin(t * 1.6 + i) * .2); h.scale.setScalar(Math.max(.001, Math.min(1, u * 6, (1 - u) * 6))); }); }; return o;
+    },
+    briefcase() {   // a chart rises on the front
+      const skin = ['ink', 'royal', 'blend'], body = slab(4, 2.7, 1.2, .32, skin, [1, .5, 0], .6), belt = box(4.04, .16, 1.24, ['plum', 'lavender'], [1, 0, 0], .5, 'plum'), grip = at(mesh(new T.TorusGeometry(.62, .13, 16, 40, PI), ['plum', 'magenta', 'light'], [1, .4, 0], .6, 'plum'), 0, 1.36, 0);
+      const locks = [-1.25, 1.25].map(x => at(box(.42, .46, .12, ['gold', 'light'], [0, 1, 0], .4, 'plum'), x, .62, .64)), tones = [['lavender', 'magenta'], ['sky', 'light'], ['teal', 'green']];
+      const bars = [.5, .85, 1.25].map((h, i) => { const b = box(.46, h, .16, tones[i], [0, 1, 0], .4); b.geometry.translate(0, h / 2, 0); return at(b, (i - 1) * .72, -1.12, .68); }), g = group(body, at(belt, 0, .62, 0), grip, ...locks, ...bars), o = group(g);
+      o.move = (p, t) => { g.position.y = .1 + Math.sin(t * 1.4) * .07; g.rotation.z = Math.sin(t * 1.1) * .03; bars.forEach((b, i) => { b.scale.y = Math.max(.001, back(ramp(p, -.3 + i * .12, .05 + i * .12))) * (1 + Math.sin(t * 2.2 + i * 1.3) * .07); }); }; return o;
+    },
+    microphone() {
+      const head = ball(1.02, ['royal', 'sky', 'light'], [.8, 1, 0], .7, 'royal'), rings = [-.5, 0, .5].map(y => at(mesh(new T.TorusGeometry(Math.sqrt(1.06 - y * y), .045, 10, 56), ['blend', 'teal'], [1, 0, 0], .4), 0, y, 0, PI / 2)), ribs = [0, 1, 2].map(i => at(mesh(new T.TorusGeometry(1.03, .04, 10, 56), ['blend', 'teal'], [0, 1, 0], .4), 0, 0, 0, 0, i * PI / 3));
+      const collar = cyl(.74, .66, .34, ['gold', 'light'], [1, 0, 0], .5, 'plum'), body = cyl(.6, .36, 2.9, ['plum', 'magenta', 'light'], [1, .2, 0], .7, 'plum'), tip = cyl(.37, .33, .22, ['gold', 'light'], [1, 0, 0], .5, 'plum'), knob = slab(.2, .5, .14, .09, ['gold', 'light'], [0, 1, 0], .3, 'plum');
+      const g = group(at(group(head, ...rings, ...ribs), 0, 1.55, 0), at(collar, 0, .62, 0), at(body, 0, -.98, 0), at(tip, 0, -2.5, 0), at(knob, 0, -.1, .56)), o = group(g); o.move = (p, t) => { g.rotation.z = -.42 + Math.sin(t * 1.5) * .09; g.rotation.y = Math.sin(t * .7) * .4; g.position.y = .15 + Math.abs(Math.sin(t * 2.2)) * .1; }; return o;
+    },
+    megaphone() {   // the coins come out of it: see the "shout" formation
+      const horn = lathe(Array.from({ length: 21 }, (_, i) => [.42 + 1.2 * (i / 20) ** 2.2, -1 + 2.42 * i / 20]), ['plum', 'magenta', 'light'], [.8, .5, 0], .65, 'plum'), lip = at(mesh(new T.TorusGeometry(1.62, .1, 14, 60), ['gold', 'light'], [1, 0, 0], .5, 'plum'), 0, 1.42, 0, PI / 2), core = lathe([[0, .1], [.3, .12], [.34, .5], [.2, .72], [0, .76]], ['royal', 'sky'], [1, 0, 0], .5);
+      const back2 = lathe([[0, -1.75], [.34, -1.72], [.46, -1.5], [.46, -.95], [0, -.95]], ['ink', 'royal', 'sky'], [1, 0, 0], .6), ring = cyl(.52, .52, .16, ['gold', 'light'], [1, 0, 0], .5, 'plum'), grip = slab(.42, 1.25, .36, .16, ['ink', 'royal', 'blend'], [0, 1, 0], .6);
+      const g = group(horn, lip, core, back2, at(ring, 0, -.98, 0), at(grip, .88, -1.15, 0, 0, 0, 1.15)), o = group(g); o.move = (p, t) => { const k = Math.abs(Math.sin(t * 4.2)); g.rotation.z = -.95 + Math.sin(t * 2.1) * .05; g.position.set(-.95, -.65, 0); g.scale.set(1 + k * .03, 1 - k * .03, 1 + k * .03); }; return o;
+    },
     gift() {
       const base = box(2.9, 2, 2.9, ['ink', 'royal', 'blend'], [1, .4, 0], .6), r1 = box(.55, 2.02, 2.94, ['teal', 'green'], [0, 1, 0], .6, 'teal2'), r2 = box(2.94, 2.02, .55, ['teal', 'green'], [0, 1, 0], .6, 'teal2');
       const loop = s => at(mesh(new T.TorusGeometry(.46, .14, 16, 40), ['teal', 'green', 'light'], [s, 1, 0], .5, 'teal2'), s * .45, .62, 0, 0, 0, s * .5), lid = group(box(3.2, .5, 3.2, ['royal', 'blend', 'teal'], [1, 0, -1], .6), box(.58, .52, 3.24, ['teal', 'green'], [0, 0, 1], .5, 'teal2'), box(3.24, .52, .58, ['teal', 'green'], [1, 0, 0], .5, 'teal2'), loop(-1), loop(1), at(ball(.2, ['teal', 'light'], [0, 1, 0], .5), 0, .4, 0)), g = group(at(base, 0, -.7), at(r1, 0, -.7), at(r2, 0, -.7), lid);
@@ -155,7 +182,7 @@ window.Art = function (canvas, N, still) {
   }
   const coins = new T.InstancedMesh(coinGeometry(), new T.ShaderMaterial({ vertexShader: VERT, uniforms: { gild: { value: 0 }, mark: { value: mark }, deep: { value: rgb(K.deep) }, blend: { value: rgb(K.royal) } }, fragmentShader: `uniform sampler2D mark; uniform float gild; uniform vec3 deep, blend; varying vec3 vP; varying vec3 vN; varying vec2 vU; varying vec3 vC; ${GRAIN}
     void main(){ float t = clamp(dot(vP.xy, vec2(.72,.5))*.62+.5,0.,1.); float flatness = step(.5, abs(vP.z)/${(THICK / 2).toFixed(3)}) * step(length(vP.xy), .995); t = mix(clamp(vP.x*.4+.62,0.,1.), t, flatness);
-      vec3 col = mix(blend, vC, smoothstep(.02,.8,t)); float l = dot(normalize(vN), normalize(vec3(-.35,.75,.6)))*.5+.5; col = mix(deep, col, smoothstep(.0,.72,l)); vec3 face = texture2D(mark, vU).rgb; face = mix(face, vC * (.3 + 1.15 * dot(face, vec3(.3,.55,.15))), gild * step(vC.b + .2, vC.r)); col = mix(col, face * (.72 + .36*smoothstep(.1,.8,l)), flatness);
+      vec3 col = mix(blend, vC, smoothstep(.02,.8,t)); float l = dot(normalize(vN), normalize(vec3(-.35,.75,.6)))*.5+.5; col = mix(deep, col, smoothstep(.0,.72,l)); vec3 face = texture2D(mark, vU).rgb; face = mix(face, vC * (.3 + 1.15 * dot(face, vec3(.3,.55,.15))), gild * max(step(vC.b + .2, vC.r), step(vC.g + .2, vC.r))); col = mix(col, face * (.72 + .36*smoothstep(.1,.8,l)), flatness);
       col += (hash(gl_FragCoord.xy)-.5)*.1; gl_FragColor = vec4(col,1.); }` }), N);
   coins.instanceMatrix.setUsage(T.DynamicDrawUsage); coins.setColorAt(0, new T.Color()); coins.frustumCulled = false; scene.add(coins);
 
@@ -187,11 +214,13 @@ window.Art = function (canvas, N, still) {
   const turnOf = (f, i, idle) => !f.live || f.path ? 0 : f.calm ? Math.sin(idle * .8 + i) * .45 : idle * (.5 + rnd(i, 4));   // ring coins sway, falling coins tumble
   const build = {
     pile(A, { c }) { const f = blank(), r = .42, cols = []; for (let q = -2; q <= 2; q++) for (let w = Math.max(-2, -q - 2); w <= Math.min(2, -q + 2); w++) cols.push([(q + w / 2) * 2 * r, w * r * 1.732]); cols.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
-      const h = cols.map((_, i) => (i < 1 ? 1.25 : i < 7 ? 1.12 : .88) + (rnd(i, 9) - .5) * .16), all = h.reduce((a, b) => a + b); let i = 0; cols.forEach((p, k) => { const n = k === cols.length - 1 ? N - i : Math.round(h[k] / all * N); for (let j = 0; j < n && i < N; j++, i++) tilt(f, i, A, p[0] + (rnd(i) - .5) * .05, -2.55 + j * THICK * r, p[1] + (rnd(i, 2) - .5) * .05, (rnd(i, 3) - .5) * .7, r, tint(c[(k + (j > n - 3 ? 1 : 0)) % c.length])); }); return f; },
+      const h = cols.map(([x, z], i) => (Math.abs(z) < .1 && Math.abs(x) < 1 ? .6 : i < 7 || Math.abs(z - .73) < .1 ? 1.14 : .92) + (rnd(i, 9) - .5) * .16), all = h.reduce((a, b) => a + b); let i = 0; cols.forEach((p, k) => { const n = k === cols.length - 1 ? N - i : Math.round(h[k] / all * N); for (let j = 0; j < n && i < N; j++, i++) tilt(f, i, A, p[0] + (rnd(i) - .5) * .05, -2.55 + j * THICK * r, p[1] + (rnd(i, 2) - .5) * .05, (rnd(i, 3) - .5) * .7, r, tint(c[(k + (j > n - 3 ? 1 : 0)) % c.length])); }); return f; },
     // A ring of big coins that face you, so Ebsic is readable on each; the rest wait at size 0.
     orbit(A, { c, r = 3.05, drop = .2 }) { const f = blank(), n = 40; f.calm = 1; f.live = (i, t, o) => { const a = (i % n) / n * PI * 2 + t * .16; v2.set(Math.cos(a) * r, Math.sin(a * 3 + t) * .05 + Math.sin(a) * .1 * r, Math.sin(a) * r).applyQuaternion(ISO).multiplyScalar(A.s); o[0] = A.x + v2.x; o[1] = A.y + v2.y - drop * A.s; o[2] = v2.z; }; for (let i = 0; i < N; i++) put(f, i, 0, 0, 0, -.12, (rnd(i, 4) - .5) * .9, (rnd(i, 3) - .5) * .5, i < n ? .215 * A.s : 0, tint(c[i % c.length])); return f; },
     plinth(A, { c, y = -1.95, r = 2.9 }) { const f = blank(); for (let i = 0; i < N; i++) { const R = r * Math.sqrt((i + .5) / N), a = i * 2.39996; tilt(f, i, A, Math.cos(a) * R, y, Math.sin(a) * R, (rnd(i, 3) - .5) * .5, .145, tint(c[Math.floor(i / N * c.length)])); } return f; },
     rain(A, { c, top = 4.4, slot = 1.55 }) { const f = blank(); f.live = (i, t, o, p) => { const u = (rnd(i) + t * .16 + p * .9) % 1, spread = (1 - u) ** .7; o[0] = A.x + (rnd(i, 2) - .5) * 3.6 * spread * A.s; o[1] = A.y + (slot + (top - slot) * (1 - u) ** .8) * A.s * .96; o[2] = (.7 + (rnd(i, 3) - .5) * 1.2 * spread) * A.s; o[3] = u > .93 ? (1 - u) / .07 : Math.min(1, u * 8); }; for (let i = 0; i < N; i++) put(f, i, 0, 0, 0, rnd(i, 4) * 6, rnd(i, 5) * 6, 0, (.1 + rnd(i, 6) * .05) * A.s * (i % 3 ? .75 : 1.25), tint(c[i % c.length])); return f; },
+// Coins shouted out of the megaphone, growing as they spread. Each keeps its face towards you.
+    shout(A, { c }) { const f = blank(), n = 90; f.calm = 1; f.live = (i, t, o) => { const u = (i / n + t * .13) % 1, a = .62 + (rnd(i, 2) - .5) * 1.05, far = 1.1 + u * 3.1; o[0] = A.x + (-.75 + Math.cos(a) * far) * A.s; o[1] = A.y + (-.5 + Math.sin(a) * far) * A.s; o[2] = (.3 + (rnd(i, 3) - .5) * 1.4 * u) * A.s; o[3] = Math.min(1, u * 5, (1 - u) * 6) * (.55 + u * .6); }; for (let i = 0; i < N; i++) put(f, i, 0, 0, 0, -.1, (rnd(i, 4) - .5) * .8, (rnd(i, 3) - .5) * .6, i < n ? .23 * A.s : 0, tint(c[i % c.length])); return f; },
     burst(A, { c }) { const f = blank(); f.live = (i, t, o, p) => { const u = smooth(ramp(p, .02, .6)), a = rnd(i) * 6.283, R = (.3 + rnd(i, 2) * 2.4) * u, y = -.6 + u * (1.2 + rnd(i, 3) * 3.1); v2.set(Math.cos(a) * R, y + Math.sin(t * .9 + i) * .06, Math.sin(a) * R).applyQuaternion(ISO).multiplyScalar(A.s); o[0] = A.x + v2.x; o[1] = A.y + v2.y; o[2] = v2.z; }; for (let i = 0; i < N; i++) put(f, i, 0, 0, 0, rnd(i, 4) * 6, rnd(i, 5) * 6, 0, (.08 + rnd(i, 6) * .07) * A.s, tint(c[i % c.length])); return f; },
     tape(A, { c }) { const f = blank(), L = W + 3; f.live = (i, t, o, p) => { o[0] = (((rnd(i) + p * .5 * (.6 + rnd(i, 2)) + t * .012) % 1) - .5) * -L; o[1] = -1.35 + (rnd(i, 3) - .5) * 4.4; o[2] = -1.5; }; for (let i = 0; i < N; i++) put(f, i, 0, 0, 0, rnd(i, 4) * 6, rnd(i, 5) * 6, 0, .1 + rnd(i, 6) * .08, tint(c[i % c.length])); return f; },
     lanes(A, { c, racers }) { const f = blank(), n = racers.length, per = N / n; for (let i = 0; i < N; i++) { const k = Math.floor(i / per), a0 = Math.ceil(k * per), m = Math.ceil((k + 1) * per) - a0, u = (i - a0) / (m - 1) - .5; put(f, i, A.x + u * 5.9 * A.s, A.y + (raceAt(racers, k, 0)[1] - .44) * A.s, -.6, -PI / 2 + .4, 0, rnd(i) * 6, .052 * A.s, tint(c[Math.floor((u + .5) * .999 * c.length)])); }
@@ -208,6 +237,12 @@ window.Art = function (canvas, N, still) {
       const f = blank(), shelves = 2, per = Math.ceil(groups.length / shelves), slot = (aspect < 1 ? W * .95 / A.s : 5.9) / per, hi = [0, 1].map(s => Math.max(...groups.slice(s * per, (s + 1) * per).map(g => g.n)) * THICK), gap = .85, r = Math.min(slot / 2.3, (6.1 - gap) / (hi[0] + hi[1])); let i = 0;
       groups.forEach((g, k) => { const s = Math.floor(k / per), base = -3.05 + (s ? 0 : hi[1] * r + gap), x = (k % per - (per - 1) / 2) * slot; for (let n = 0; n < g.n && i < N; n++, i++) { const y = (n + .5) * THICK * r; put(f, i, A.x + (x + (rnd(i) - .5) * r * .1) * A.s, A.y + (base + y) * A.s, y * .1, -PI / 2 + .34, 0, (rnd(i, 2) - .5) * .7, r * A.s, tint(g.color)); } f.tags.push([A.x + x * A.s, A.y + (base + g.n * THICK * r + r * .42) * A.s, 0]); });
       for (; i < N; i++) put(f, i, A.x, A.y, 0, 0, 0, 0, 0, tint('teal')); return f;
+    },
+    // One thin stack per post, in date order. The coins hover apart so that the differences show.
+    bars(A, { bars, top }) {
+      const f = blank(), slot = (aspect < 1 ? W * .9 / A.s : 5.8) / bars.length, r = slot * .47, hi = Math.max(...bars.map(b => b.n)), step = 3.9 / hi, base = -2.2, X = k => A.x + (k - (bars.length - 1) / 2) * slot * A.s; let i = 0;
+      bars.forEach((b, k) => { for (let j = 0; j < b.n && i < N; j++, i++) put(f, i, X(k), A.y + (base + j * step) * A.s, j * .012, -PI / 2 + .6, 0, (rnd(i, 2) - .5) * .5, r * A.s, tint(b.color)); });
+      f.tags = [[X(top), A.y + (base + hi * step + .16) * A.s, 0], ...[0, bars.length - 1].map(k => [X(k), A.y + (base - .62) * A.s, 0])]; return f;
     },
     line(A, { points, c }) {
       const f = blank(), lo = Math.min(...points.map(p => p.price)), hi = Math.max(...points.map(p => p.price)); f.path = points.map((p, k) => [A.x + (k / (points.length - 1) - .56) * 4.2 * A.s, A.y + (-1.45 + 2.6 * (p.price - lo) / (hi - lo)) * A.s]);
@@ -231,7 +266,7 @@ window.Art = function (canvas, N, still) {
   }
   const A4 = [0, 0, 0, 1], B4 = [0, 0, 0, 1], spotA = new T.Vector2(), acc = new T.Vector3();
   // x, y, size of the liquid, then the box it may show in: x fade from/to, lowest y, highest y. It never reaches the copy.
-  const spotOf = k => { const s = specs[k], tall = aspect < 1; if (s.dark || (tall && s.form === 'towers')) return [1, .5, .01, 1.5, 2, 0, 2]; if (s.hero) return tall ? [1.04, .34, .3, .3, .9, .04, .62] : [1.02, .3, .6, .62, .95, .02, .6]; return tall ? [1.04, Math.max(.7, s.sy ?? .78), .34, .35, .85, .5, 2] : [1.04, s.sy ?? .5, .6, .56, .86, -.2, 2]; };
+  const spotOf = k => { const s = specs[k], tall = aspect < 1; if (s.dark || (tall && /towers|bars/.test(s.form))) return [1, .5, .01, 1.5, 2, 0, 2]; if (s.hero) return tall ? [1.04, .34, .3, .3, .9, .04, .62] : [1.02, .3, .6, .62, .95, .02, .6]; return tall ? [1.04, Math.max(.7, s.sy ?? .78), .34, .35, .85, .5, 2] : [1.04, s.sy ?? .5, .6, .56, .86, -.2, 2]; };
 
   function render({ from, to, t, ps, time, px, py, draw, fly, mix }) {
     const idle = still ? 0 : time, FA = forms[from], FB = forms[to];
@@ -244,12 +279,12 @@ window.Art = function (canvas, N, still) {
       const sa = FA.s[i] * A4[3], sb = FB.s[i] * B4[3]; coins.setMatrixAt(i, M.compose(v, q0, V1.setScalar(Math.max(.0001, sa + (sb - sa) * e + mid * .03))));
       for (let j = 0; j < 3; j++) coins.instanceColor.array[i * 3 + j] = FA.c[i * 3 + j] + (FB.c[i * 3 + j] - FA.c[i * 3 + j]) * e;
     }
-    coins.material.uniforms.gild.value = (specs[from].form === 'pie' ? 1 - smooth(t) : 0) + (specs[to].form === 'pie' ? smooth(t) : 0);   // gold coins turn fully gold in the pie
+    coins.material.uniforms.gild.value = (/pie|bars/.test(specs[from].form) ? 1 - smooth(t) : 0) + (/pie|bars/.test(specs[to].form) ? smooth(t) : 0);   // gold and pink coins take their full colour in the charts
     coins.instanceMatrix.needsUpdate = coins.instanceColor.needsUpdate = true;
     objs.forEach((o, k) => {
       if (!o) return; const enter = k === to && from !== to ? ramp(t, .3, 1) : k === to ? 1 : 0, leave = k === from && from !== to ? 1 - ramp(t, 0, .55) : k === from ? 1 : 0, show = Math.max(enter, leave); o.visible = show > .003; if (!o.visible) return;
       const F = forms[k].A, rise = enter > leave ? -(1 - smooth(enter)) * 2.5 : (1 - smooth(leave)) * 3; o.position.set(F.x, F.y + rise + Math.sin(idle * .9) * .06, 0); o.scale.setScalar(F.s * (enter > leave ? Math.max(.001, back(enter)) : smooth(leave)) * (specs[k].zoom ?? 1));
-      o.rotation.set((specs[k].rx ?? .5) + py * .06, (specs[k].ry ?? -.62) + px * .16 + (still ? 0 : (enter > leave ? (1 - smooth(enter)) * -3.2 : (1 - smooth(leave)) * 2.4)) + ps[k] * (specs[k].turn ?? .35), 0); o.inner.move(ps[k], idle, { mix });
+      o.rotation.set((specs[k].rx ?? .5) + py * .06, (specs[k].ry ?? -.62) + px * .16 + (still ? 0 : (enter > leave ? (1 - smooth(enter)) * -3.2 : (1 - smooth(leave)) * 2.4)) + ps[k] * (specs[k].turn ?? .35), 0); o.inner.move(ps[k], idle, { mix, rx: o.rotation.x, ry: o.rotation.y });
     });
     ship.visible = fly > .01;
     if (ship.visible) { const f = forms.find(f => f.path), p = along(f, draw), a = along(f, Math.max(0, draw - .03)), b = p, k = .78 * f.A.s * fly, want = -Math.atan2(b[0] - a[0], b[1] - a[1]); ship.rotation.z += (want - ship.rotation.z) * (still ? 1 : .16); ship.position.set(p[0] - Math.sin(ship.rotation.z) * k * .9, p[1] + Math.cos(ship.rotation.z) * k * .9, .6); ship.scale.setScalar(k);
