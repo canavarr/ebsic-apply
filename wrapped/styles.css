@@ -58,6 +58,7 @@ h2 { font-size: clamp(30px, min(8.6vw, 5svh), 46px); line-height: .9; letter-spa
 /* event cards: photo first, then the name, then date and guests in small type */
 .rail .stage { display: flex; flex-direction: column; justify-content: center; gap: 3.2svh; padding-top: 60px; }
 .rail .head { padding: 0 var(--gut); } .rail h2 { font-size: min(9.6vw, 9svh, 104px); line-height: .88; letter-spacing: -.018em; }
+.key { margin-top: .7em; font-size: clamp(12px, 1.7svh, 16px); font-weight: 700; line-height: 1.2; }
 .track { display: flex; gap: 26px; padding: 0 var(--gut); width: max-content; will-change: transform; }
 .ticket { position: relative; will-change: transform; width: min(80vw, 47svh, 480px); height: 64svh; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 46px; border-radius: 96px 16px 16px 16px; overflow: hidden; color: #fff;
   background: radial-gradient(120% 70% at 0 0, var(--a) 12%, #A9D3F5 42%, #2A50C800 78%), radial-gradient(70% 34% at 88% 104%, var(--b) 10%, #2A50C800 100%), linear-gradient(170deg, #A9D3F5 8%, var(--blend) 40%, #2A50C8 62%, #17348f); box-shadow: inset 0 0 0 1px #ffffff40, 0 24px 60px #00102b99; }
@@ -66,8 +67,8 @@ h2 { font-size: clamp(30px, min(8.6vw, 5svh), 46px); line-height: .9; letter-spa
 .photo { width: min(100%, 37svh); aspect-ratio: 1; border-radius: 78px 12px 12px 12px; overflow: hidden; display: grid; place-items: center; box-shadow: 0 0 0 4px #D9F9F7cc, 0 12px 30px #00102b55; background: linear-gradient(200deg, var(--blend), var(--deep) 75%); }
 .photo img { width: 100%; height: 100%; object-fit: cover; display: block; } .photo span { font-weight: 700; font-size: 15px; color: var(--light); }
 .ticket h3 { align-self: end; margin-top: 1.6svh; font-size: clamp(27px, 4.5svh, 46px); line-height: .9; letter-spacing: -.01em; } .ticket h3.long { font-size: clamp(22px, 3.3svh, 34px); }
-.ticket dl { display: flex; gap: 30px; margin-top: 1.5svh; padding-top: 1.3svh; border-top: 1.5px solid #ffffffb0; }
-.ticket dt { font-weight: 700; font-size: 12px; line-height: 1.2; } .ticket dd { font: 500 clamp(19px, 2.6svh, 25px)/1.1 "Zin Display", serif; margin-top: 3px; }
+.ticket dl { display: flex; align-items: flex-end; gap: 24px; margin-top: 1.5svh; padding-top: 1.3svh; border-top: 1.5px solid #ffffffb0; }
+.ticket dt { white-space: nowrap; font-weight: 700; font-size: 12px; line-height: 1.2; } .ticket dd { font: 500 clamp(19px, 2.6svh, 25px)/1.1 "Zin Display", serif; margin-top: 3px; white-space: nowrap; }
 .ticket .side { position: relative; writing-mode: vertical-rl; display: flex; align-items: center; justify-content: space-between; padding: 20px 0 2.4svh; background: #001F4C73; border-left: 1px solid #ffffff40; font-size: 12px; font-weight: 700; }
 .ticket .side b { font: 500 23px/1 "Zin Display", serif; text-transform: uppercase; }
 
@@ -88,6 +89,7 @@ h2 { font-size: clamp(30px, min(8.6vw, 5svh), 46px); line-height: .9; letter-spa
 .thanks button { margin-top: 5svh; min-height: 54px; padding: 0 30px; border-radius: 27px; background: var(--teal); color: var(--deep); font-weight: 700; }
 .small { margin: 9svh auto 0; max-width: 46em; font-size: 14px; text-wrap: balance; }
 /* very small phones */
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) { .ticket dl { gap: 12px; } .ticket dt { font-size: 10.5px; } .ticket dd { font-size: 17px; } }
 @media (max-aspect-ratio: 1/1) and (max-height: 600px) { .photo { width: min(100%, 31svh); } .num { font-size: min(32vw, 14svh); } .num.long, #quiz .num { font-size: min(22.5vw, 12svh); } .lede, .lines li { font-size: 14px; line-height: 1.4; } .lines li { padding: .6svh 0; } .ticket h3 { font-size: 23px; } .ticket h3.long { font-size: 20px; } .ticket dl { gap: 18px; } .ticket dd { white-space: nowrap; } .foot { font-size: 12px; bottom: 1.5svh; } }
 /* phones on their side */
 @media (min-aspect-ratio: 1/1) and (max-height: 520px) {
@@ -97,11 +99,11 @@ h2 { font-size: clamp(30px, min(8.6vw, 5svh), 46px); line-height: .9; letter-spa
   .lede, .lines li { font-size: 13px; line-height: 1.4; } .lines { margin-top: 1.6svh; } .lines li { padding: 1svh 0; }
   #quiz .num { font-size: 18svh; } .options { gap: 6px; margin-top: 1.6svh; } .options button { min-height: 40px; font-size: 14px; padding: 0 6px 0 16px; } .options small { width: 28px; height: 28px; font-size: 14px; }
   .tag { font-size: 10px; } #stack .tag { width: 5.6vw; font-size: 8.5px; }
-  .rail .stage { gap: 2.4svh; padding-top: 40px; } .rail .label { margin-bottom: .2em; }
+  .rail .stage { gap: 2.4svh; padding-top: 40px; } .rail .label { margin-bottom: .2em; } .key { position: absolute; right: var(--gut); top: 46px; margin: 0; }
   .ticket { width: 118svh; height: 60svh; border-radius: 60px 14px 14px 14px; }
   .ticket .main { grid-template: 1fr auto / auto minmax(0, 1fr); column-gap: 16px; padding: 14px 12px 14px 14px; }
   .photo { grid-row: 1 / 3; width: calc(60svh - 28px); border-radius: 48px 10px 10px 10px; } .ticket h3, .ticket h3.long { font-size: clamp(20px, 6.2svh, 27px); }
-  .ticket dl { gap: 18px; } .ticket dd { white-space: nowrap; font-size: 18px; } .ticket .side { padding: 14px 0; white-space: nowrap; font-size: 11px; } .ticket .side b { font-size: 18px; } .ticket .side b + span { display: none; }
+  .ticket dl { gap: 10px; } .ticket dt { font-size: 10px; } .ticket dd { font-size: 16px; } .ticket .side { padding: 14px 0; white-space: nowrap; font-size: 11px; } .ticket .side b { font-size: 18px; } .ticket .side b + span { display: none; }
   h1 { font-size: min(8.4vw, 14svh); } .hero .copy { inset-block-start: 40px; } .hero .lede { margin-top: .5em; } .foot { font-size: 12px; bottom: 1.5svh; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -9,8 +9,8 @@ window.IC_CONTENT = {
   givingBack: ['Admissions committees', 'Introweek', 'Career days', 'Education fairs', 'Portfellilahing, our investment game'],
   sponsors: { liquid: ['Red Bull', 'Nordista', 'Saku GO Botanics'], dough: ['Rõngu Pagar', 'Badass Pizza'], dates: ['Dave & Jon'] },
   next: { name: 'spring 2027', events: 13, guests: 565 },
-  // Corrections to the workbook. Guests here are used only while the workbook cell is empty.
-  eventUpdates: [{ match: 'Introweek', name: 'Maapoisist pangajuhiks – vestlus Arko Kurtmanniga' }, { match: 'Valuation', guests: 27 }, { match: 'Trivia', cancelled: true }],
+  // Corrections to the workbook. Guests here are used only while the workbook cell is empty; tickets here always win.
+  eventUpdates: [{ match: 'Introweek', name: 'Maapoisist pangajuhiks – vestlus Arko Kurtmanniga' }, { match: 'Valuation', tickets: 50, guests: 27 }, { match: 'Trivia', cancelled: true }],
   // Event photos, square. An empty file shows a placeholder.
   photos: [
     { match: 'Introweek', file: 'assets/events/arko.jpg' },
