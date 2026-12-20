@@ -13,7 +13,7 @@ body { font: 500 17px/1.5 Montserrat, sans-serif; color: var(--light); -webkit-f
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--teal); outline-offset: 4px; }
 ul, ol { list-style: none; }
-#gl { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#gl { position: fixed; inset: 0 0 auto; width: 100%; height: 100svh; pointer-events: none; }
 main { position: relative; z-index: 1; }
 header { position: fixed; inset: 0 auto auto 0; z-index: 5; padding: max(20px, env(safe-area-inset-top)) var(--gut) 0; transition: opacity .3s; }
 header.away { opacity: 0; }
@@ -25,7 +25,7 @@ h1 { font-size: min(15.5vw, 11svh); line-height: .88; letter-spacing: -.018em; -
 h2 { font-size: clamp(30px, min(8.6vw, 5svh), 46px); line-height: .9; letter-spacing: -.01em; }
 .num { font-size: min(32vw, 17svh); line-height: .86; letter-spacing: -.018em; color: var(--a); white-space: nowrap; margin-bottom: .09em; }
 .nb { white-space: nowrap; }
-.num.long { font-size: min(22.5vw, 15svh); } .num.long, .num.deep { margin-bottom: .13em; }
+.num.long { font-size: min(22.5vw, 15svh); } .num.long, .num.deep { margin-bottom: .19em; }
 .label { font-weight: 700; color: var(--a); font-size: clamp(16px, 2.2svh, 22px); margin-bottom: .5em; }
 .lede { margin-top: .8em; max-width: 33em; font-size: clamp(15px, 2svh, 20px); text-wrap: pretty; }
 .grad { background: linear-gradient(var(--blend), var(--teal) 85%); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 .1em .08em; margin-inline: -.1em; }
@@ -49,7 +49,7 @@ h2 { font-size: clamp(30px, min(8.6vw, 5svh), 46px); line-height: .9; letter-spa
   .lines { margin-top: 3svh; } .lines li { padding: 1.5svh 0; } .lede { font-size: clamp(16px, 1.45vw, 22px); }
 }
 
-.tag { position: absolute; left: 0; top: 0; text-align: center; font-weight: 700; font-size: clamp(11px, 1.7svh, 15px); line-height: 1.2; white-space: nowrap; will-change: transform; opacity: 0; }
+.tag { position: absolute; left: 0; top: 0; text-align: center; font-weight: 700; font-size: clamp(11px, 1.7svh, 15px); line-height: 1.2; white-space: nowrap; will-change: transform; opacity: 0; text-shadow: 0 0 10px var(--deep); }
 .tag b { display: block; font: 500 clamp(24px, min(7vw, 4.8svh), 48px)/.92 "Zin Display", serif; letter-spacing: -.01em; color: var(--a); }
 .lines.terms span { font-weight: 500; }
 .tag em { font-style: normal; color: var(--teal); } .tag em.loss { color: var(--magenta); } #race .tag { font-size: clamp(11px, 1.6svh, 17px); }
@@ -87,4 +87,21 @@ h2 { font-size: clamp(30px, min(8.6vw, 5svh), 46px); line-height: .9; letter-spa
 .who { display: block; line-height: 1.04; }
 .thanks button { margin-top: 5svh; min-height: 54px; padding: 0 30px; border-radius: 27px; background: var(--teal); color: var(--deep); font-weight: 700; }
 .small { margin: 9svh auto 0; max-width: 46em; font-size: 14px; text-wrap: balance; }
+/* very small phones */
+@media (max-aspect-ratio: 1/1) and (max-height: 600px) { .photo { width: min(100%, 31svh); } .num { font-size: min(32vw, 14svh); } .num.long, #quiz .num { font-size: min(22.5vw, 12svh); } .lede, .lines li { font-size: 14px; line-height: 1.4; } .lines li { padding: .6svh 0; } .ticket h3 { font-size: 23px; } .ticket h3.long { font-size: 20px; } .ticket dl { gap: 18px; } .ticket dd { white-space: nowrap; } .foot { font-size: 12px; bottom: 1.5svh; } }
+/* phones on their side */
+@media (min-aspect-ratio: 1/1) and (max-height: 520px) {
+  header { padding-top: 12px; } header img { height: 28px; }
+  .scene:not(.hero) .copy { inset: 44px auto 8px var(--gut); } .label { font-size: 13px; }
+  h2 { font-size: clamp(22px, 7.4svh, 34px); } .num, .num.long { font-size: min(13vw, 25svh); }
+  .lede, .lines li { font-size: 13px; line-height: 1.4; } .lines { margin-top: 1.6svh; } .lines li { padding: 1svh 0; }
+  #quiz .num { font-size: 18svh; } .options { gap: 6px; margin-top: 1.6svh; } .options button { min-height: 40px; font-size: 14px; padding: 0 6px 0 16px; } .options small { width: 28px; height: 28px; font-size: 14px; }
+  .tag { font-size: 10px; } #stack .tag { width: 5.6vw; font-size: 8.5px; }
+  .rail .stage { gap: 2.4svh; padding-top: 40px; } .rail .label { margin-bottom: .2em; }
+  .ticket { width: 118svh; height: 60svh; border-radius: 60px 14px 14px 14px; }
+  .ticket .main { grid-template: 1fr auto / auto minmax(0, 1fr); column-gap: 16px; padding: 14px 12px 14px 14px; }
+  .photo { grid-row: 1 / 3; width: calc(60svh - 28px); border-radius: 48px 10px 10px 10px; } .ticket h3, .ticket h3.long { font-size: clamp(20px, 6.2svh, 27px); }
+  .ticket dl { gap: 18px; } .ticket dd { white-space: nowrap; font-size: 18px; } .ticket .side { padding: 14px 0; white-space: nowrap; font-size: 11px; } .ticket .side b { font-size: 18px; } .ticket .side b + span { display: none; }
+  h1 { font-size: min(8.4vw, 14svh); } .hero .copy { inset-block-start: 40px; } .hero .lede { margin-top: .5em; } .foot { font-size: 12px; bottom: 1.5svh; }
+}
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -193,34 +193,36 @@ window.Art = function (canvas, N, still) {
       float cell(vec2 i){ return fract(sin(dot(i,vec2(127.1,311.7)))*43758.5453); }
       float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(cell(i),cell(i+vec2(1.,0.)),f.x),mix(cell(i+vec2(0.,1.)),cell(i+1.),f.x),f.y); }
       void main(){ vec3 deep=vec3(0.,.1216,.298), blend=vec3(0.,.4157,.8); vec2 p=vec2(u.x*asp,u.y), s=vec2(spot.x*asp,spot.y);
+        float box = smoothstep(mask.x,mask.y,u.x)*smoothstep(mask.z,mask.z+.2,u.y)*(1.-smoothstep(mask.w-.2,mask.w,u.y)); if (box <= 0.) { gl_FragColor = vec4(deep+(hash(gl_FragCoord.xy)-.5)*.00875,1.); return; }
         vec2 w = vec2(n2(p*2.1+time*.07), n2(p*2.1+vec2(5.2,1.3)-time*.06)); vec2 q = p + (w-.5)*.62; float d = length((q-s)*vec2(1.,.72))/size;
         float band = fract(n2(q*1.7+w*1.4)*1.5 + d*1.15 - time*.02); band = abs(band*2.-1.);
         vec3 c = mix(deep, blend, smoothstep(.08,.42,band)); c = mix(c, vec3(.93,.99,1.), smoothstep(.45,.68,band)); c = mix(c, accent, smoothstep(.68,.92,band));
-        float m = (1.-smoothstep(.45,1.,d))*smoothstep(mask.x,mask.y,u.x)*smoothstep(mask.z,mask.z+.2,u.y)*(1.-smoothstep(mask.w-.2,mask.w,u.y)); vec3 col = mix(deep, c, m*m*(3.-2.*m)); col += (hash(gl_FragCoord.xy)-.5)*.035*(.25+m); gl_FragColor=vec4(col,1.); }` }));
+        float m = (1.-smoothstep(.45,1.,d))*box; vec3 col = mix(deep, c, m*m*(3.-2.*m)); col += (hash(gl_FragCoord.xy)-.5)*.035*(.25+m); gl_FragColor=vec4(col,1.); }` }));
   liquid.renderOrder = -10; liquid.frustumCulled = false; scene.add(liquid);
 
   // ---- coin formations, all built around the illustration's centre ----
   const E = new T.Euler(), q0 = new T.Quaternion(), q1 = new T.Quaternion(), qs = new T.Quaternion(), v = new T.Vector3(), v2 = new T.Vector3(), V1 = new T.Vector3(), M = new T.Matrix4(), AX = new T.Vector3(), ISO = new T.Quaternion().setFromEuler(new T.Euler(.5, 0, 0)), color = new T.Color();
-  let aspect = 1, W = 10, forms = [], specs = [], objs = [];
+  let tinted = null, vw = 1, vhh = 1, aspect = 1, W = 10, forms = [], specs = [], objs = [];
   const tint = h => { const c = rgb(K[h]); return [c.x, c.y, c.z]; };
   const blank = () => ({ p: new Float32Array(N * 3), q: new Float32Array(N * 4), s: new Float32Array(N), c: new Float32Array(N * 3), tags: [] });
   const put = (f, i, x, y, z, rx, ry, rz, s, c) => { f.p.set([x, y, z], i * 3); qs.setFromEuler(E.set(rx, ry, rz)); f.q.set([qs.x, qs.y, qs.z, qs.w], i * 4); f.s[i] = s; f.c.set(c, i * 3); };
   // Lay a point given in "floor" space (y up) into the tilted illustration view.
   const tilt = (f, i, A, x, y, z, ry, s, c) => { v.set(x, y, z).applyQuaternion(ISO).multiplyScalar(A.s); put(f, i, A.x + v.x, A.y + v.y, v.z, -PI / 2 + .5, 0, ry, s * A.s, c); };
   function frameFor(o) {
+    if (o.hero && aspect >= 1 && vhh <= 520) return { x: 0, y: -1.75, s: .68 };
     if (o.hero) return { x: 0, y: aspect < 1 ? -1.35 : -1.7, s: Math.min(W / 5.2, aspect < 1 ? .9 : .8) };
-    return aspect < 1 ? { x: 0, y: 2.05 + (o.up ?? 0), s: Math.min(W * .96 / 5.6, .8) * (o.fit ?? 1) } : { x: W * .245, y: 0, s: Math.min(W * .5 / 6, 1.34) };
+    return aspect < 1 ? { x: 0, y: 2.05 + (o.up ?? 0) + (o.form !== 'bars' ? 0 : vhh < 600 ? .4 : vhh < 700 ? .25 : 0), s: Math.min(W * .96 / 5.6, .8) * (o.fit ?? 1) * (!/towers|bars|pie/.test(o.form) ? 1 : vhh < 600 ? .8 : vhh < 700 ? .93 : 1) } : { x: W * .245, y: 0, s: Math.min(W * .5 / 6, 1.34) };
   }
   const turnOf = (f, i, idle) => !f.live || f.path ? 0 : f.calm ? Math.sin(idle * .8 + i) * .45 : idle * (.5 + rnd(i, 4));   // ring coins sway, falling coins tumble
   const build = {
     pile(A, { c }) { const f = blank(), r = .42, cols = []; for (let q = -2; q <= 2; q++) for (let w = Math.max(-2, -q - 2); w <= Math.min(2, -q + 2); w++) cols.push([(q + w / 2) * 2 * r, w * r * 1.732]); cols.sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
       const h = cols.map(([x, z], i) => (Math.abs(z) < .1 && Math.abs(x) < 1 ? .6 : i < 7 || Math.abs(z - .73) < .1 ? 1.14 : .92) + (rnd(i, 9) - .5) * .16), all = h.reduce((a, b) => a + b); let i = 0; cols.forEach((p, k) => { const n = k === cols.length - 1 ? N - i : Math.round(h[k] / all * N); for (let j = 0; j < n && i < N; j++, i++) tilt(f, i, A, p[0] + (rnd(i) - .5) * .05, -2.55 + j * THICK * r, p[1] + (rnd(i, 2) - .5) * .05, (rnd(i, 3) - .5) * .7, r, tint(c[(k + (j > n - 3 ? 1 : 0)) % c.length])); }); return f; },
     // A ring of big coins that face you, so Ebsic is readable on each; the rest wait at size 0.
-    orbit(A, { c, r = 3.05, drop = .2 }) { const f = blank(), n = 40; f.calm = 1; f.live = (i, t, o) => { const a = (i % n) / n * PI * 2 + t * .16; v2.set(Math.cos(a) * r, Math.sin(a * 3 + t) * .05 + Math.sin(a) * .1 * r, Math.sin(a) * r).applyQuaternion(ISO).multiplyScalar(A.s); o[0] = A.x + v2.x; o[1] = A.y + v2.y - drop * A.s; o[2] = v2.z; }; for (let i = 0; i < N; i++) put(f, i, 0, 0, 0, -.12, (rnd(i, 4) - .5) * .9, (rnd(i, 3) - .5) * .5, i < n ? .215 * A.s : 0, tint(c[i % c.length])); return f; },
+    orbit(A, { c, r = 3.05, drop = .2 }) { const f = blank(), n = 40; f.calm = 1; f.n = n; f.live = (i, t, o) => { const a = (i % n) / n * PI * 2 + t * .16; v2.set(Math.cos(a) * r, Math.sin(a * 3 + t) * .05 + Math.sin(a) * .1 * r, Math.sin(a) * r).applyQuaternion(ISO).multiplyScalar(A.s); o[0] = A.x + v2.x; o[1] = A.y + v2.y - drop * A.s; o[2] = v2.z; }; for (let i = 0; i < N; i++) put(f, i, 0, 0, 0, -.12, (rnd(i, 4) - .5) * .9, (rnd(i, 3) - .5) * .5, i < n ? .215 * A.s : 0, tint(c[i % c.length])); return f; },
     plinth(A, { c, y = -1.95, r = 2.9 }) { const f = blank(); for (let i = 0; i < N; i++) { const R = r * Math.sqrt((i + .5) / N), a = i * 2.39996; tilt(f, i, A, Math.cos(a) * R, y, Math.sin(a) * R, (rnd(i, 3) - .5) * .5, .145, tint(c[Math.floor(i / N * c.length)])); } return f; },
     rain(A, { c, top = 4.4, slot = 1.55 }) { const f = blank(); f.live = (i, t, o, p) => { const u = (rnd(i) + t * .16 + p * .9) % 1, spread = (1 - u) ** .7; o[0] = A.x + (rnd(i, 2) - .5) * 3.6 * spread * A.s; o[1] = A.y + (slot + (top - slot) * (1 - u) ** .8) * A.s * .96; o[2] = (.7 + (rnd(i, 3) - .5) * 1.2 * spread) * A.s; o[3] = u > .93 ? (1 - u) / .07 : Math.min(1, u * 8); }; for (let i = 0; i < N; i++) put(f, i, 0, 0, 0, rnd(i, 4) * 6, rnd(i, 5) * 6, 0, (.1 + rnd(i, 6) * .05) * A.s * (i % 3 ? .75 : 1.25), tint(c[i % c.length])); return f; },
 // Coins shouted out of the megaphone, growing as they spread. Each keeps its face towards you.
-    shout(A, { c }) { const f = blank(), n = 90; f.calm = 1; f.live = (i, t, o) => { const u = (i / n + t * .13) % 1, a = .62 + (rnd(i, 2) - .5) * 1.05, far = 1.1 + u * 3.1; o[0] = A.x + (-.75 + Math.cos(a) * far) * A.s; o[1] = A.y + (-.5 + Math.sin(a) * far) * A.s; o[2] = (.3 + (rnd(i, 3) - .5) * 1.4 * u) * A.s; o[3] = Math.min(1, u * 5, (1 - u) * 6) * (.55 + u * .6); }; for (let i = 0; i < N; i++) put(f, i, 0, 0, 0, -.1, (rnd(i, 4) - .5) * .8, (rnd(i, 3) - .5) * .6, i < n ? .23 * A.s : 0, tint(c[i % c.length])); return f; },
+    shout(A, { c }) { const f = blank(), n = 90; f.calm = 1; f.n = n; f.live = (i, t, o) => { const u = (i / n + t * .13) % 1, a = .62 + (rnd(i, 2) - .5) * 1.05, far = 1.1 + u * 3.1; o[0] = A.x + (-.75 + Math.cos(a) * far) * A.s; o[1] = A.y + (-.5 + Math.sin(a) * far) * A.s; o[2] = (.3 + (rnd(i, 3) - .5) * 1.4 * u) * A.s; o[3] = Math.min(1, u * 5, (1 - u) * 6) * (.55 + u * .6); }; for (let i = 0; i < N; i++) put(f, i, 0, 0, 0, -.1, (rnd(i, 4) - .5) * .8, (rnd(i, 3) - .5) * .6, i < n ? .23 * A.s : 0, tint(c[i % c.length])); return f; },
     burst(A, { c }) { const f = blank(); f.live = (i, t, o, p) => { const u = smooth(ramp(p, .02, .6)), a = rnd(i) * 6.283, R = (.3 + rnd(i, 2) * 2.4) * u, y = -.6 + u * (1.2 + rnd(i, 3) * 3.1); v2.set(Math.cos(a) * R, y + Math.sin(t * .9 + i) * .06, Math.sin(a) * R).applyQuaternion(ISO).multiplyScalar(A.s); o[0] = A.x + v2.x; o[1] = A.y + v2.y; o[2] = v2.z; }; for (let i = 0; i < N; i++) put(f, i, 0, 0, 0, rnd(i, 4) * 6, rnd(i, 5) * 6, 0, (.08 + rnd(i, 6) * .07) * A.s, tint(c[i % c.length])); return f; },
     tape(A, { c }) { const f = blank(), L = W + 3; f.live = (i, t, o, p) => { o[0] = (((rnd(i) + p * .5 * (.6 + rnd(i, 2)) + t * .012) % 1) - .5) * -L; o[1] = -1.35 + (rnd(i, 3) - .5) * 4.4; o[2] = -1.5; }; for (let i = 0; i < N; i++) put(f, i, 0, 0, 0, rnd(i, 4) * 6, rnd(i, 5) * 6, 0, .1 + rnd(i, 6) * .08, tint(c[i % c.length])); return f; },
     lanes(A, { c, racers }) { const f = blank(), n = racers.length, per = N / n; for (let i = 0; i < N; i++) { const k = Math.floor(i / per), a0 = Math.ceil(k * per), m = Math.ceil((k + 1) * per) - a0, u = (i - a0) / (m - 1) - .5; put(f, i, A.x + u * 5.9 * A.s, A.y + (raceAt(racers, k, 0)[1] - .44) * A.s, -.6, -PI / 2 + .4, 0, rnd(i) * 6, .052 * A.s, tint(c[Math.floor((u + .5) * .999 * c.length)])); }
@@ -258,29 +260,29 @@ window.Art = function (canvas, N, still) {
   };
   function along(f, u) { let k = 1; while (k < f.len.length - 1 && f.len[k] < u) k++; const t = clamp((u - f.len[k - 1]) / (f.len[k] - f.len[k - 1] || 1)), a = f.path[k - 1], b = f.path[k]; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; }
 
-  function setSize(w, h, ratio) { renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); aspect = w / h; W = 10 * aspect; camera.aspect = aspect; camera.position.set(0, 0, DIST); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix(); liquid.material.uniforms.asp.value = aspect; }
+  function setSize(w, h, ratio) { renderer.setPixelRatio(ratio); renderer.setSize(w, h, false); vw = w; vhh = h; aspect = w / h; W = 10 * aspect; camera.aspect = aspect; camera.position.set(0, 0, DIST); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix(); liquid.material.uniforms.asp.value = aspect; }
   function layout(list) {
     if (list) { specs = list; objs = specs.map(s => { if (!s.art) return null; const o = make[s.art](s), h = group(o); h.inner = o; h.visible = false; scene.add(h); return h; }); }
-    setSize(innerWidth, canvas.clientHeight || innerHeight, Math.min(devicePixelRatio, 2)); forms = specs.map(s => { const A = frameFor(s), f = build[s.form](A, s); f.A = A; return f; });
+    setSize(innerWidth, canvas.clientHeight || innerHeight, Math.min(devicePixelRatio, 2, Math.max(1, Math.sqrt(5e6 / (innerWidth * (canvas.clientHeight || innerHeight)))))); forms = specs.map(s => { const A = frameFor(s), f = build[s.form](A, s); f.A = A; return f; });
     if (list) { const all = [ship, ...objs.filter(Boolean)]; all.forEach(o => { o.visible = true; o.traverse(m => { m.frustumCulled = false; }); }); renderer.render(scene, camera); all.forEach(o => { o.visible = false; o.traverse(m => { m.frustumCulled = true; }); }); }   // upload everything now, not mid-scroll
   }
   const A4 = [0, 0, 0, 1], B4 = [0, 0, 0, 1], spotA = new T.Vector2(), acc = new T.Vector3();
   // x, y, size of the liquid, then the box it may show in: x fade from/to, lowest y, highest y. It never reaches the copy.
-  const spotOf = k => { const s = specs[k], tall = aspect < 1; if (s.dark || (tall && /towers|bars/.test(s.form))) return [1, .5, .01, 1.5, 2, 0, 2]; if (s.hero) return tall ? [1.04, .34, .3, .3, .9, .04, .62] : [1.02, .3, .6, .62, .95, .02, .6]; return tall ? [1.04, Math.max(.7, s.sy ?? .78), .34, .35, .85, .5, 2] : [1.04, s.sy ?? .5, .6, .56, .86, -.2, 2]; };
+  const spotOf = k => { const s = specs[k], tall = aspect < 1; if (s.dark || /towers|bars/.test(s.form)) return [1, .5, .01, 1.5, 2, 0, 2]; if (s.hero) return tall ? [1.04, .34, .3, .3, .9, .04, .62] : [1.02, .3, .6, .62, .95, .02, .6]; return tall ? [1.04, Math.max(.7, s.sy ?? .78), .34, .35, .85, .5, 2] : [1.04, s.sy ?? .5, .6, .56, .86, -.2, 2]; };
 
   function render({ from, to, t, ps, time, px, py, draw, fly, mix }) {
-    const idle = still ? 0 : time, FA = forms[from], FB = forms[to];
-    for (let i = 0; i < N; i++) {
+    const idle = still ? 0 : time, FA = forms[from], FB = forms[to], rest = from === to, shown = rest ? FA.n ?? N : N, recolour = !rest || FA !== tinted; tinted = rest ? FA : null; coins.count = shown;
+    for (let i = 0; i < shown; i++) {
       const e = smooth(clamp(t * 1.55 - rnd(i, 5) * .55)), mid = still ? 0 : Math.sin(PI * e), d = rnd(i, 6) * 6.283;
       for (let j = 0; j < 3; j++) { A4[j] = FA.p[i * 3 + j]; B4[j] = FB.p[i * 3 + j]; } A4[3] = B4[3] = 1; FA.live?.(i, idle, A4, ps[from], draw); FB.live?.(i, idle, B4, ps[to], draw);
       v.set(A4[0] + (B4[0] - A4[0]) * e + Math.cos(d) * mid * (.7 + W * .1), A4[1] + (B4[1] - A4[1]) * e + Math.sin(d) * mid * 1.5, A4[2] + (B4[2] - A4[2]) * e + mid * (1 + rnd(i, 7) * 6));
       q0.fromArray(FA.q, i * 4); q1.fromArray(FB.q, i * 4); q0.slerp(q1, e); const loose = turnOf(FA, i, idle) * (1 - e) + turnOf(FB, i, idle) * e;
       if (mid > .001 || loose) q0.multiply(qs.setFromAxisAngle(AX.set(rnd(i, 8) - .5, rnd(i, 9) - .5, .2).normalize(), e * 6.2832 * (1 + i % 2) + loose));
       const sa = FA.s[i] * A4[3], sb = FB.s[i] * B4[3]; coins.setMatrixAt(i, M.compose(v, q0, V1.setScalar(Math.max(.0001, sa + (sb - sa) * e + mid * .03))));
-      for (let j = 0; j < 3; j++) coins.instanceColor.array[i * 3 + j] = FA.c[i * 3 + j] + (FB.c[i * 3 + j] - FA.c[i * 3 + j]) * e;
+      if (recolour) for (let j = 0; j < 3; j++) coins.instanceColor.array[i * 3 + j] = FA.c[i * 3 + j] + (FB.c[i * 3 + j] - FA.c[i * 3 + j]) * e;
     }
     coins.material.uniforms.gild.value = (/pie|bars/.test(specs[from].form) ? 1 - smooth(t) : 0) + (/pie|bars/.test(specs[to].form) ? smooth(t) : 0);   // gold and pink coins take their full colour in the charts
-    coins.instanceMatrix.needsUpdate = coins.instanceColor.needsUpdate = true;
+    coins.instanceMatrix.needsUpdate = true; if (recolour) coins.instanceColor.needsUpdate = true;
     objs.forEach((o, k) => {
       if (!o) return; const enter = k === to && from !== to ? ramp(t, .3, 1) : k === to ? 1 : 0, leave = k === from && from !== to ? 1 - ramp(t, 0, .55) : k === from ? 1 : 0, show = Math.max(enter, leave); o.visible = show > .003; if (!o.visible) return;
       const F = forms[k].A, rise = enter > leave ? -(1 - smooth(enter)) * 2.5 : (1 - smooth(leave)) * 3; o.position.set(F.x, F.y + rise + Math.sin(idle * .9) * .06, 0); o.scale.setScalar(F.s * (enter > leave ? Math.max(.001, back(enter)) : smooth(leave)) * (specs[k].zoom ?? 1));
@@ -293,7 +295,7 @@ window.Art = function (canvas, N, still) {
     const U = liquid.material.uniforms, a = spotOf(from), b = spotOf(to), e = smooth(t), mid = k => a[k] + (b[k] - a[k]) * e; U.time.value = idle; U.spot.value.set(a[0] + (b[0] - a[0]) * e, a[1] + (b[1] - a[1]) * e); U.size.value = (a[2] + (b[2] - a[2]) * e) * (1 + Math.sin(e * PI) * .35); U.mask.value = [mid(3), mid(4), mid(5), mid(6)]; U.accent.value.copy(rgb(K[specs[from].accent])).lerp(acc.copy(rgb(K[specs[to].accent])), e);
     renderer.render(scene, camera);
   }
-  function project(p) { v.set(...p).project(camera); return [(v.x + 1) / 2 * canvas.clientWidth, (1 - v.y) / 2 * canvas.clientHeight]; }
+  function project(p) { v.set(...p).project(camera); return [(v.x + 1) / 2 * vw, (1 - v.y) / 2 * vhh]; }
   // A small tile of noise for the CSS tickets.
   function grain() { const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), d = x.createImageData(128, 128); for (let i = 0; i < d.data.length; i += 4) { d.data[i] = d.data[i + 1] = d.data[i + 2] = Math.random() * 255; d.data[i + 3] = 255; } x.putImageData(d, 0, 0); return c.toDataURL(); }
   return { layout, render, project, grain, forms: () => forms };
